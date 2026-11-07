@@ -1,0 +1,14 @@
+{
+    "default": "6_string_standart_E",
+    "presets": {
+        "6_string_standart_E": [
+            { "scale": 25.5, "note": "E4", "gauge": "9"},
+            { "scale": 25.5, "note": "B3", "gauge": "11"},
+            { "scale": 25.5, "note": "G3", "gauge": "16p"},
+            { "scale": 25.5, "note": "D3", "gauge": "24w"},
+            { "scale": 25.5, "note": "A2", "gauge": "32"},
+            { "scale": 25.5, "note": "E2", "gauge": "42"}
+        ]
+    }
+
+}

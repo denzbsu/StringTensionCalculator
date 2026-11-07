@@ -1,0 +1,9 @@
+{
+    "MIN_SCALE": 24,
+    "MAX_SCALE": 30,
+
+    "MIN_OCTAVE": -1,
+    "MAX_OCTAVE": 4,
+    
+    "GRAVITATIONAL": 386.4
+}
