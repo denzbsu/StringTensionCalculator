@@ -1,6 +1,6 @@
 from utilities.config import UNIT_WEIGHTS
 
-GAUGES: list(float) = list(UNIT_WEIGHTS.keys())
+GAUGES: list[float] = list(UNIT_WEIGHTS.keys())
 GAUGE_TO_INDEX: dict[str, int] = {gauge: i for i, gauge in enumerate(GAUGES)}
 
 def get_gauge_shift(gauge: str, step: int) -> str | None:

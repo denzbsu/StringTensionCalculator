@@ -1,3 +1,4 @@
+from typing import Any
 from models.observable import Observable
 from utilities.config import CONSTANTS
 from utilities.notes import (
@@ -44,8 +45,7 @@ class String(Observable):
     # ------ Special modificating methods ------ 
     def transpose(self, step: int) -> bool:
         try:
-            new_code = note_to_code(self.note) + step
-            self.note = code_to_note(new_code)
+            self.note = transpose(self.note, step)
             return True
         except ValueError:
             return False

@@ -11,7 +11,7 @@ class StringSet(Observer, Observable):
         self._strings: list(String) = list()
 
 
-    def update(self, event_type: str, data: dict(str, Any)) -> None:
+    def update(self, event_type: str, data: dict[str, Any]) -> None:
         """
         Receives events from individual String instances and forwards them.
         """
@@ -109,10 +109,10 @@ class StringSet(Observer, Observable):
             string.shift_scale(step)
 
     @_check_index
-    def get_string_data(self, index: int) -> dict(str, Any):
+    def get_string_data(self, index: int) -> dict[str, Any]:
         return self._strings[index].to_dict()
 
-    def get_all_strings_data(self) -> list(dict(str, Any)):
+    def get_all_strings_data(self) -> list[dict[str, Any]]:
         return [s.to_dict() for s in self._strings]
 
     @property
@@ -144,3 +144,4 @@ if __name__ == "__main__":
         print(d)
 
     print(ss.total_tension)
+    print(ss)
