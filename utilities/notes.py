@@ -2,14 +2,15 @@ import re
 from utilities.config import CONSTANTS, ROOTS
 
 ROOTS_TO_INDEX: dict[str, int] = {root: idx for idx, root in enumerate(ROOTS)}
-NOTE_REGEX = re.compile(r"^([A-G]#?)(\d+)$")
+NOTE_REGEX = re.compile(r"([A-G]#?)(-?\d+)")
 A4_CODE: int = ROOTS_TO_INDEX["A"] + 12 * 4
+A4_FREQUENCY_HZ = 440.0
 
 def parse_note(note: str) -> tuple[str, int] | None:
     """
     Parses note to the tuple (root, octave). Return None for invalid input.
     """
-    match = NOTE_REGEX.match(note)
+    match = NOTE_REGEX.fullmatch(note)
     if not match:
         return None
     root, octave_str = match.groups()
@@ -47,13 +48,13 @@ def code_to_note(code: int) -> str:
         raise ValueError("Invalid note code.")
     return note
 
-def transpose(note: "str", step: int) -> str:
+def transpose(note: str, step: int) -> str:
     new_code = note_to_code(note) + step
     return code_to_note(new_code)
 
-def note_to_frequency(note: str):
-    freq = (2 ** ((note_to_code(note) - A4_CODE) / 12)) * 440
-    return round(freq, 1)
+def note_to_frequency(note: str, *, rounded: bool = True) -> float:
+    frequency = A4_FREQUENCY_HZ * 2 ** ((note_to_code(note) - A4_CODE) / 12)
+    return round(frequency, 1) if rounded else frequency
 
 if __name__ == "__main__":
     print(note_to_frequency("A4"))

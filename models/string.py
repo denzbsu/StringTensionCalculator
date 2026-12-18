@@ -1,16 +1,17 @@
+from math import isfinite
 from typing import Any
 from models.observable import Observable
 from utilities.config import CONSTANTS
 from utilities.notes import (
-    note_to_code,
-    code_to_note,
+    check_note_format,
     note_to_frequency,
-    check_note_format
+    transpose as transpose_note,
 )
 from utilities.gauges import (
-    gauge_to_unit_weight, 
-    check_gauge, 
-    get_gauge_shift
+    check_gauge,
+    closest_gauge_by_unit_weight,
+    gauge_to_unit_weight,
+    get_gauge_shift,
 )
 
 class String(Observable):
@@ -45,10 +46,11 @@ class String(Observable):
     # ------ Special modificating methods ------ 
     def transpose(self, step: int) -> bool:
         try:
-            self.note = transpose(self.note, step)
-            return True
+            new_note = transpose_note(self.note, step)
         except ValueError:
             return False
+        self.note = new_note
+        return True
 
     def shift_gauge(self, step: int) -> bool:
         new_gauge = get_gauge_shift(self.gauge, step)
@@ -57,7 +59,14 @@ class String(Observable):
         self.gauge = new_gauge
         return True
 
-    def shift_scale(self, step: int) -> bool:
+    def recommend_gauge(self, target_tension: float) -> str:
+        """Return the closest catalog gauge for a target in lbf, using the current construction."""
+        if not isfinite(target_tension) or target_tension <= 0:
+            raise ValueError("Target tension must be finite and positive")
+        target_unit_weight = target_tension / self._tension_per_unit_weight()
+        return closest_gauge_by_unit_weight(self.gauge, target_unit_weight)
+
+    def shift_scale(self, step: float) -> bool:
         new_scale = round(self.scale + step, 2)
         try:
             self.scale = new_scale
@@ -114,11 +123,17 @@ class String(Observable):
     def frequency(self) -> float:
         return note_to_frequency(self.note)
 
+    def _tension_per_unit_weight(self) -> float:
+        frequency = note_to_frequency(self.note, rounded=False)
+        # Catalog weights are in lb/in, scales in inches, and tension in lbf.
+        return (2 * self.scale * frequency) ** 2 / CONSTANTS["GRAVITATIONAL"]
+
+    def _unrounded_tension(self) -> float:
+        return self._tension_per_unit_weight() * gauge_to_unit_weight(self.gauge)
+
     @property
     def tension(self) -> float:
-        unit_weight = gauge_to_unit_weight(self.gauge)
-        value = (2 * self.scale * self.frequency) ** 2 * unit_weight / CONSTANTS["GRAVITATIONAL"]
-        return round(value, 2)
+        return round(self._unrounded_tension(), 2)
 
 
     def to_dict(self) -> dict[str, Any]:
@@ -134,7 +149,7 @@ class String(Observable):
         }
 
     def __repr__(self) -> str:
-        return f"String(scale={self.scale}, note='{self.note}', gauge='{self.gauge}', tension={self.tension}"
+        return f"String(scale={self.scale}, note='{self.note}', gauge='{self.gauge}', tension={self.tension})"
 
 
 

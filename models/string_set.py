@@ -101,10 +101,10 @@ class StringSet(Observer, Observable):
             string.shift_gauge(step)
 
     @_check_index
-    def shift_scale(self, index: int, step: int) -> bool:
+    def shift_scale(self, index: int, step: float) -> bool:
         return self._strings[index].shift_scale(step)
 
-    def shift_all_scales(self, step: int) -> None:
+    def shift_all_scales(self, step: float) -> None:
         for string in self._strings:
             string.shift_scale(step)
 
@@ -116,8 +116,8 @@ class StringSet(Observer, Observable):
         return [s.to_dict() for s in self._strings]
 
     @property
-    def total_tension(self):
-        return round(sum([s.tension for s in self._strings]), 2)
+    def total_tension(self) -> float:
+        return round(sum((s._unrounded_tension() for s in self._strings), 0.0), 2)
 
 
     # ------ Standard Container Protocols ------
